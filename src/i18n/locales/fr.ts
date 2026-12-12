@@ -1118,6 +1118,9 @@ export const fr = {
   'checklist.water_part': 'eau {n}',
   'checklist.unknown': 'Objets non reconnus par cette version : {n}',
   'checklist.empty': 'Rien sur la carte pour le moment.',
+  'checklist.built': '{done} sur {total} construits',
+  'checklist.clear_ticks': 'Effacer les coches',
+  'checklist.clear_ticks_q': 'Effacer toutes les coches de cette planète ?',
   'export.badge_ai': 'Assisté par IA',
   'export.badge_proc': 'Procédural',
 

@@ -23,6 +23,8 @@ import { roleFont, roleWeight } from '../../../design/text-weight';
 import { useMapRevision } from '../../../session/use-map-revision';
 import { CopiedBubble, useCopyFeedback } from '../../../primitives/CopiedBubble';
 import type { I18nKey } from '../../../../i18n/keys';
+import { layerTickCount, layerTickKey } from '../../../../state/build-progress';
+import { ChecklistProgress, ChecklistTicks, TickLine } from './checklist-ticks';
 
 const sectionTitle: CSSProperties = { ...roleFont('head'), color: skin.ink };
 const noteText: CSSProperties = { ...roleFont('note'), color: skin.plateInk, opacity: 0.8, lineHeight: 1.45 };
@@ -85,15 +87,15 @@ function ItemIcon({ icon, color }: { icon?: string; color?: string }) {
 
 /** One row of the checklist: icon, name, count. What a shelf card lists and what the Help
  *  Center's built-pieces figure stands are the same row, drawn once. */
-function ChecklistItemRow({ icon, color, name, countText, testId }: {
-  icon?: string; color?: string; name: string; countText: string; testId?: string;
+function ChecklistItemRow({ icon, color, name, countText, testId, tickKey, count }: {
+  icon?: string; color?: string; name: string; countText: string; testId?: string; tickKey?: string; count?: number;
 }) {
   return (
-    <div style={itemRowStyle} data-testid={testId}>
+    <TickLine style={itemRowStyle} testId={testId} tickKey={tickKey} count={count}>
       <ItemIcon icon={icon} color={color} />
       <span style={itemName}>{name}</span>
       <span style={itemCount}>{countText}</span>
-    </div>
+    </TickLine>
   );
 }
 
@@ -103,6 +105,7 @@ function ItemRow({ item, countText }: { item: ChecklistItem; countText: string }
     <ChecklistItemRow
       icon={item.icon} color={item.color} name={localizedName(item.name, locale)}
       countText={countText} testId={`checklist-item-${item.catalogId}`}
+      tickKey={item.catalogId} count={item.count}
     />
   );
 }
@@ -159,11 +162,11 @@ function TerrainCard({ layers }: { layers: ChecklistLayer[] }) {
         {layers.map((layer) => {
           const label = layerName(t, layer.layer);
           return (
-            <span key={layer.layer} style={layerChip}>
+            <TickLine key={layer.layer} style={layerChip} tickKey={layerTickKey(layer.layer)} count={layerTickCount(layer)}>
               <span>{label}</span>
               {layer.blocks > 0 && <span style={layerChipCount}>{t('units.cells', { n: layer.blocks })}</span>}
               {layer.water > 0 && <span style={layerChipCount}>{t('checklist.water_part', { n: layer.water })}</span>}
-            </span>
+            </TickLine>
           );
         })}
       </div>
@@ -201,13 +204,16 @@ export function BuildChecklist({ subject }: { subject?: GridState } = {}) {
   const list = gridState ? buildChecklist(gridState) : null;
 
   if (!list) return null;
+  // Only the live map is being built; a Help figure's still has nothing to tick.
+  const planet = subject ? null : gridState!.template.id;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 4 }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }}>
+        {planet !== null && <ChecklistProgress list={list} planet={planet} />}
         <CopyChecklistButton text={() => buildChecklistText(list, locale, t)} />
       </div>
-      <ChecklistSections list={list} />
+      <ChecklistTicks planet={planet}><ChecklistSections list={list} /></ChecklistTicks>
     </div>
   );
 }
@@ -222,7 +228,9 @@ export function ChecklistSections({ list, empty = 'checklist.empty' }: { list: B
   return (
     <>
       {list.landmarks.length > 0 && (
-        <CountedCard id="landmarks" label={t('checklist.sec_landmarks')} items={list.landmarks} total={list.landmarkTotal} />
+        <ChecklistTicks planet={null}>
+          <CountedCard id="landmarks" label={t('checklist.sec_landmarks')} items={list.landmarks} total={list.landmarkTotal} />
+        </ChecklistTicks>
       )}
 
       {nothing && <div style={{ ...noteText, opacity: 1 }}>{t(empty)}</div>}

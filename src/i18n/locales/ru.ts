@@ -1226,6 +1226,9 @@ export const ru = {
   'checklist.water_part': 'вода {n}',
   'checklist.unknown': 'Объекты, неизвестные этой версии: {n}',
   'checklist.empty': 'На карте пока ничего нет.',
+  'checklist.built': 'Построено {done} из {total}',
+  'checklist.clear_ticks': 'Снять отметки',
+  'checklist.clear_ticks_q': 'Снять все отметки для этой планеты?',
   'export.badge_ai': 'С помощью ИИ',
   'export.badge_proc': 'Процедурное',
 

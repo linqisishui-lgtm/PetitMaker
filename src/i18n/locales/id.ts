@@ -1067,6 +1067,9 @@ export const id = {
   'checklist.water_part': 'air {n}',
   'checklist.unknown': 'Objek yang tidak dikenali versi ini: {n}',
   'checklist.empty': 'Belum ada apa pun di peta.',
+  'checklist.built': '{done} dari {total} selesai',
+  'checklist.clear_ticks': 'Hapus centang',
+  'checklist.clear_ticks_q': 'Hapus semua centang untuk planet ini?',
   'export.badge_ai': 'Berbantu AI',
   'export.badge_proc': 'Prosedural',
 

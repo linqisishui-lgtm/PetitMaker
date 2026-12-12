@@ -1067,6 +1067,9 @@ export const ja = {
   'checklist.water_part': '水面{n}',
   'checklist.unknown': 'このバージョンで認識できないオブジェクト：{n}個',
   'checklist.empty': 'マップにはまだ何もありません。',
+  'checklist.built': '{total}件中{done}件完成',
+  'checklist.clear_ticks': 'チェックを消去',
+  'checklist.clear_ticks_q': 'この星のチェックをすべて消去しますか？',
   'export.badge_ai': 'AIアシスト',
   'export.badge_proc': 'プロシージャル',
 

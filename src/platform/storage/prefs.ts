@@ -178,6 +178,8 @@ export const PREFS = {
   blueprintImageOptions: jsonRecord('petit-planet-blueprint-image-options'),
   // Custom planets the player saved or opened, in the owner's record envelope.
   customPlanets: jsonRecord('petit-planet-custom-planets'),
+  // What the player ticked off the build checklist, by planet (`state/build-progress.ts`).
+  buildProgress: jsonRecord('petit-planet-build-progress'),
   // The last blueprint author name used; null reads as anonymous.
   blueprintAuthor: pref<string | null>({ key: 'petit-planet-blueprint-author', parse: raw, fallback: () => null, write: (v) => v }),
   // Blueprint folder names in order, so a folder holding nothing survives.

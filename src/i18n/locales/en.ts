@@ -1116,6 +1116,9 @@ export const en = {
   'checklist.water_part': 'water {n}',
   'checklist.unknown': 'Objects this version does not recognize: {n}',
   'checklist.empty': 'Nothing on the map yet.',
+  'checklist.built': '{done} of {total} built',
+  'checklist.clear_ticks': 'Clear ticks',
+  'checklist.clear_ticks_q': 'Clear every tick for this planet?',
   'export.badge_ai': 'AI-assisted',
   'export.badge_proc': 'Procedural',
 

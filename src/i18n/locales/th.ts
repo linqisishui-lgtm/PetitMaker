@@ -1067,6 +1067,9 @@ export const th = {
   'checklist.water_part': 'น้ำ {n}',
   'checklist.unknown': 'วัตถุที่เวอร์ชันนี้ไม่รู้จัก: {n}',
   'checklist.empty': 'ยังไม่มีอะไรบนแผนที่',
+  'checklist.built': 'สร้างแล้ว {done} จาก {total}',
+  'checklist.clear_ticks': 'ล้างเครื่องหมาย',
+  'checklist.clear_ticks_q': 'ล้างเครื่องหมายทั้งหมดของดาวดวงนี้ไหม',
   'export.badge_ai': 'ช่วยด้วย AI',
   'export.badge_proc': 'สร้างอัตโนมัติ',
 

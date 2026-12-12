@@ -1067,6 +1067,9 @@ export const zh = {
   'checklist.water_part': '水面 {n} 格',
   'checklist.unknown': '这个版本无法识别的物品：{n} 个',
   'checklist.empty': '地图上还什么都没有。',
+  'checklist.built': '已搭好 {done} / {total} 项',
+  'checklist.clear_ticks': '清空打勾',
+  'checklist.clear_ticks_q': '要清空这颗星球的全部打勾吗？',
   'export.badge_ai': 'AI 辅助',
   'export.badge_proc': '程序生成',
 
