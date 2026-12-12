@@ -20,7 +20,9 @@ main() {
     *)       echo "用法：./deploy.sh [--quick]" >&2; exit 2 ;;
   esac
 
-  NODE_OPTIONS="--max-old-space-size=1536" npm run build
+  # 2G 内存的机器：压低构建内存；真不够时让系统先杀构建，不误伤别的服务。
+  NODE_OPTIONS="--max-old-space-size=1024" RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 \
+    choom -n 1000 -- npm run build
   [ -f dist/index.html ] || { echo "构建产物不完整，不发布。" >&2; exit 1; }
 
   mkdir -p "$web_root"

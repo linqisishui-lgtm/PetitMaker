@@ -8,7 +8,8 @@ const dir = mkdtempSync(join(tmpdir(), 'petit-test-'));
 const report = join(dir, 'report.json');
 const run = spawnSync(
   'npm',
-  ['run', 'test:run', '--', '--reporter=default', '--reporter=json', `--outputFile.json=${report}`],
+  // 时限放宽到 15 分钟：2 核 2G 的机器上，正确的重型用例也会超过默认的 2 分钟。
+  ['run', 'test:run', '--', '--testTimeout=900000', '--hookTimeout=900000', '--reporter=default', '--reporter=json', `--outputFile.json=${report}`],
   { stdio: 'inherit' },
 );
 

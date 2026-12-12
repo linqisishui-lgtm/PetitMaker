@@ -1,2 +1,6 @@
 # 原版（上游）自带的失败 / 超时用例，部署时放行。
 # 每行一条，格式与 test-gate.mjs 打印的一致：相对路径 > 用例全名
+
+# v2.3.622：公开仓库是发布后的快照，CHANGELOG 没有 [Unreleased] 段，必挂，和功能无关。
+src/__tests__/repo/root-docs.test.ts > the changelogs each carry the staged section the publish step rewrites into a release
+src/__tests__/repo/root-docs.test.ts > the changelogs hold no released section in English, so a first publish reads as one release
