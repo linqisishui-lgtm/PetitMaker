@@ -142,8 +142,9 @@ export function placedCategories(): PlacedCategory[] {
   return CATEGORIES.filter((c): c is PlacedCategory => !!c.placement).sort((a, b) => a.placement.checklistRank - b.placement.checklistRank);
 }
 
-/** A tab of the object shelf: `all`, or the first category its row holds. */
-export type ShelfTabId = ItemCategory | 'all';
+/** A tab of the object shelf: `all`, `often` (the player's own, `state/shelf-favourites.ts`), or the
+ *  first category its row holds. */
+export type ShelfTabId = ItemCategory | 'all' | 'often';
 
 export interface ShelfTabEntry {
   readonly id: ShelfTabId;

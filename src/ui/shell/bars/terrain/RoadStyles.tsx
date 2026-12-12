@@ -2,15 +2,16 @@
  * Picking a material marks tileMaterialPicked; until then road macros infer their material from the map. */
 import { TILE, GAP, INNER, GROW, SLACK, useSwatchStripRow } from '../swatch-strip';
 import { SWATCH_FACE, SwatchTile } from '../SwatchTile';
-import { useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useSwapReel } from '../../../primitives/use-swap-clip';
-import { SwapIcon } from '../../../primitives/line-glyphs';
+import { HeartIcon, SwapIcon } from '../../../primitives/line-glyphs';
 import { iconArt, type IconArt } from '../../../../assets/icon-urls';
 import { IconImage } from '../../../primitives/IconImage';
 import { localizedName, useLocale, useT } from '../../../../i18n/context';
 import { isSurfacePrint } from '../../../../core/model/traits';
 import { getRoadMaterials, getCatalogItem } from '../../../../state/catalog';
+import { oftenFirst, useShelfFavourites } from '../../../../state/shelf-favourites';
 import { useEditorStore } from '../../../../state/store';
 import { z } from '../../../design/styles';
 import { PLATE, DARK_PLATE, PLATE_INK } from '../../../design/tokens';
@@ -45,7 +46,9 @@ export function RoadStyles() {
   const setTileMaterial = (id: string) => run('tool.material', { value: id });
   const rotation = useEditorStore(s => s.placementRotation);
   const prints = isSurfacePrint(getCatalogItem(tileMaterial));
-  const swatches = getRoadMaterials(prints).map((item): MaterialSwatch => ({
+  // Ordered as the strip opens, so no swatch moves under the finger as it is hearted or laid.
+  const roads = useMemo(() => oftenFirst(getRoadMaterials(prints)), [prints]);
+  const swatches = roads.map((item): MaterialSwatch => ({
     id: item.id, name: localizedName(item.name, locale), icon: item.icon ? iconArt(item.icon) : undefined, color: item.color,
     transparent: prints, rotation: prints && item.id === tileMaterial ? rotation : 0,
   }));
@@ -56,6 +59,7 @@ export function RoadStyles() {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: GAP, pointerEvents: 'auto' }}>
       <SurfaceSwitch prints={prints} onToggle={toggle} />
+      <RoadHeart id={tileMaterial} />
       <div style={{ display: 'flex', flex: 1, minWidth: 0, ...swap.clip }}>
         <motion.div key={family} {...swap.reel} style={{ flex: 1, minWidth: 0 }}>
           <MaterialStrip label={t(prints ? 'design.surface_prints' : 'design.road_surface')} swatches={swatches} active={tileMaterial} onPick={setTileMaterial} />
@@ -115,6 +119,21 @@ function SurfaceSwitch({ prints, onToggle }: { prints: boolean; onToggle: () => 
   return (
     <div style={{ position: 'relative', flex: 'none', zIndex: z.panel }}>
       <MaterialTile item={item} onPick={onToggle} onReach={(el) => setHovered(el)} onLeave={() => setHovered(null)} />
+      <CardNameBubble reached={hovered ? { name: item.name, centre: TILE / 2, tile: hovered } : null} lift={NAME_LIFT} />
+    </div>
+  );
+}
+
+/** Hearts the surface the brush lays, which then starts its strip. */
+function RoadHeart({ id }: { id: string }) {
+  const t = useT();
+  const [hovered, setHovered] = useState<HTMLElement | null>(null);
+  const hearted = useShelfFavourites((s) => s.hearts.includes(id));
+  const toggle = useShelfFavourites((s) => s.toggleHeart);
+  const item = { id: 'road-heart', name: t('shelf.heart'), art: <HeartIcon size={INNER * 0.65} filled={hearted} /> };
+  return (
+    <div data-testid="shell-road-heart" style={{ position: 'relative', flex: 'none', zIndex: z.panel }}>
+      <MaterialTile item={item} active={hearted} onPick={() => toggle(id)} onReach={(el) => setHovered(el)} onLeave={() => setHovered(null)} />
       <CardNameBubble reached={hovered ? { name: item.name, centre: TILE / 2, tile: hovered } : null} lift={NAME_LIFT} />
     </div>
   );

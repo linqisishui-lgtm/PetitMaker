@@ -423,6 +423,8 @@ export const ru = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'Все',
+  'shelf.tab_often': 'Частые',
+  'shelf.heart': 'Добавить в «Частые»',
   'shelf.tab_building': 'Здания',
   'shelf.tab_tree': 'Деревья',
   'shelf.tab_flora': 'Цветы',

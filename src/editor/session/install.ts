@@ -23,6 +23,7 @@ import { installOverlayViewSync } from '../../view/shared/overlay/overlay-view-s
 import { DOM_STENCIL_BROWSER } from '../host/stencil-dom';
 import { startRegionBrush, watchAgentRegionBrush, watchRegionOverlay } from '../editing/region-brush';
 import { watchCappedArming } from '../editing/object-shelf';
+import { watchLaidItems } from '../editing/shelf-favourites';
 import { installClipboardBridge } from '../editing/clipboard';
 import {
   editorBlueprintLibrary, giveBlueprintExamples, watchArmedBlueprint, watchBlankThumbs, watchUnreviewedBlueprints,
@@ -263,6 +264,8 @@ export function installEditorSession({ frameFlashMs, onRestoreDeclined, assistan
     watchRefusalToasts(),
     watchRegionOverlay(),
     watchAgentRegionBrush(),
+    // Before the capped item is put down, so the placement that used its last is still an armed one.
+    watchLaidItems(),
     watchCappedArming(),
     installPlanetOverlays(frameFlashMs),
     installRepairWatch(),

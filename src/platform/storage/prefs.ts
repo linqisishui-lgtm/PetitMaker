@@ -180,6 +180,8 @@ export const PREFS = {
   customPlanets: jsonRecord('petit-planet-custom-planets'),
   // What the player ticked off the build checklist, by planet (`state/build-progress.ts`).
   buildProgress: jsonRecord('petit-planet-build-progress'),
+  // What the player hearted on the shelves and laid last (`state/shelf-favourites.ts`).
+  shelfFavourites: jsonRecord('petit-planet-shelf-favourites'),
   // The last blueprint author name used; null reads as anonymous.
   blueprintAuthor: pref<string | null>({ key: 'petit-planet-blueprint-author', parse: raw, fallback: () => null, write: (v) => v }),
   // Blueprint folder names in order, so a folder holding nothing survives.

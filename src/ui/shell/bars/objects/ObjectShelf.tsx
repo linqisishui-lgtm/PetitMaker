@@ -24,6 +24,7 @@ import { centreSpanIn } from '../row-scroll';
 import { useBarSurface } from '../bar-panel';
 import { CarryCancel } from './CarryCancel';
 import { ItemCard, SmartCard } from './ItemCard';
+import { CardHeart } from './ItemHeart';
 import { UprightObjectPanel } from './UprightObjectPanel';
 import { ShelfBrushButton } from './ShelfBrushButton';
 import { ROW, SCROLL, SEARCH, SHELF_BOX, searchFolds, tabRowGap, twoNamesWide } from './object-shelf';
@@ -349,6 +350,7 @@ function ObjectRow({ model, unfoldable, fromRest }: { model: ObjectShelfModel; u
                     lazyArt
                     named={touch}
                   />
+                  {model.brushes ? <CardHeart id={item.id} armed={model.isSelected(item.id)} /> : null}
                 </span>
               ))}
             </motion.div>

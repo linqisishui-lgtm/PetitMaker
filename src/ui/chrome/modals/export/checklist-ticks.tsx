@@ -43,7 +43,7 @@ export function TickLine({ tickKey, count, style, testId, children }: {
   const done = built >= count;
   return (
     <ActionButton interaction="row" role="checkbox" aria-checked={done} data-testid={testId} onClick={() => toggle(planet, tickKey, count)}
-      style={{ ...pressable, ...style }}>
+      style={{ ...pressable, ...style, alignItems: 'center' }}>
       <span aria-hidden style={{ ...box, background: done ? skin.ink : 'transparent', border: `2px solid ${done ? skin.ink : skin.muted}` }}>
         {done && <CheckIcon size={14} />}
       </span>

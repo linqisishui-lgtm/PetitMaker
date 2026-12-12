@@ -387,6 +387,8 @@ export const th = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'ทั้งหมด',
+  'shelf.tab_often': 'ใช้บ่อย',
+  'shelf.heart': 'เก็บไว้ในใช้บ่อย',
   'shelf.tab_building': 'อาคาร',
   'shelf.tab_tree': 'ต้นไม้',
   'shelf.tab_flora': 'ดอกไม้',

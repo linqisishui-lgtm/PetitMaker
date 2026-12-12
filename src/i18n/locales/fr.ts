@@ -398,6 +398,8 @@ export const fr = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'Tous',
+  'shelf.tab_often': 'Favoris',
+  'shelf.heart': 'Garder dans les favoris',
   'shelf.tab_building': 'Bâtiments',
   'shelf.tab_tree': 'Arbres',
   'shelf.tab_flora': 'Fleurs',

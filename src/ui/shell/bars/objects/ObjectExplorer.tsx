@@ -32,6 +32,7 @@ import { DETAIL_INK, HeadLabel, LIST, ListCell, ListHeadRow, ListRowFrame, ViewS
 import { formatLoad } from '../../../../i18n/load';
 import { ON_DARK } from '../../../design/tokens';
 import { ItemCard, ItemPicture, SmartCard, SmartCardPicture } from './ItemCard';
+import { CardHeart } from './ItemHeart';
 import { ROW, SEARCH, UPRIGHT_GRID } from './object-shelf';
 import { ShelfBrushButton } from './ShelfBrushButton';
 import { CELL_NAME_H, ShelfGridCell } from './ShelfGridCell';
@@ -187,7 +188,7 @@ export function ObjectExplorer({ model, root, open, height, onCarry, view, setVi
             const active = !model.searching && model.tab === tab.id;
             return (
               <ExplorerEntry key={tab.id} role="tab" piece={{}} {...categoryPieces(piece, tab.id, active)} label={t(tab.labelKey)}
-                count={holds.get(tab.id) ?? 0} active={active} onPress={() => model.selectTab(tab.id)} />
+                count={tab.id === 'often' && active ? items.length : holds.get(tab.id) ?? 0} active={active} onPress={() => model.selectTab(tab.id)} />
             );
           })}
         </ExplorerNav>
@@ -298,8 +299,11 @@ export function ObjectExplorer({ model, root, open, height, onCarry, view, setVi
                     return (
                       <ShelfGridCell key={item.id} name={localizedName(item.name, locale)} shown={named(item.id, selected)}
                         piece={{ ...piece(itemPiece(item.id)), ...shown.mark(indexOf(i)) }}>
-                        <ItemCard item={item} placed={counts?.get(item.id) ?? 0} selected={selected} onToggle={(multi) => press(item.id, multi)}
-                          onReach={onReach(item.id)} carries pan="y" onCarry={carry} lazyArt />
+                        <span style={{ display: 'flex' }}>
+                          <ItemCard item={item} placed={counts?.get(item.id) ?? 0} selected={selected} onToggle={(multi) => press(item.id, multi)}
+                            onReach={onReach(item.id)} carries pan="y" onCarry={carry} lazyArt />
+                          <CardHeart id={item.id} armed={selected} />
+                        </span>
                       </ShelfGridCell>
                     );
                   })}

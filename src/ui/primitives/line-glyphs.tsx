@@ -45,8 +45,8 @@ export const QuestionIcon = ({ size }: { size?: number }) => (
 );
 
 /** A heart: support the people who make this. */
-export const HeartIcon = ({ size }: { size?: number }) => (
-  <Glyph size={size}><path d="M12 20 4.5 12.5a5 5 0 0 1 7.5-6.6 5 5 0 0 1 7.5 6.6z" /></Glyph>
+export const HeartIcon = ({ size, filled = false }: { size?: number; filled?: boolean }) => (
+  <Glyph size={size}><path fill={filled ? 'currentColor' : 'none'} d="M12 20 4.5 12.5a5 5 0 0 1 7.5-6.6 5 5 0 0 1 7.5 6.6z" /></Glyph>
 );
 
 /** An arrow leaving a box: this opens somewhere outside the app. */

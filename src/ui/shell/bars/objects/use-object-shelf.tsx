@@ -11,6 +11,7 @@ import { useLocale, useT } from '../../../../i18n/context';
 import { catalogSearchTerms } from '../../../../i18n/terms/search-terms';
 import { getObjectIndex } from '../../../../state/object-index';
 import { objectShelfView, openingTab, revealingCard, shelfItems, type ShelfView } from '../../../../state/object-shelf-view';
+import { oftenItems, useShelfFavourites } from '../../../../state/shelf-favourites';
 import { useEditorStore } from '../../../../state/store';
 import { armedItemOf, armedMacroOf, armedPicksOf } from '../../../../state/editing/edit-mode';
 import { macroForShelfCategory } from '../../../../tools/macros/facts';
@@ -80,9 +81,16 @@ export function useObjectShelf({ only, pick, posedQuery, source, leftTab }: Obje
   const sourced = useEditorStore((s) => !!s.planetSession) && !!source;
   const run = useRunCommand();
 
+  const pictured = useUiPreview();
+  const live = !pick && !pictured;
+
   const [tab, setTab] = useState<ShelfTabId>(
-    () => openingTab({ itemId: selectedItemId, macro: armedMacro }, macroForShelfCategory, leftTab?.current),
+    () => openingTab({ itemId: selectedItemId, macro: armedMacro }, macroForShelfCategory,
+      // A player who hearted something opens on it; a chooser and a pictured shelf open on All.
+      leftTab?.current ?? (live && useShelfFavourites.getState().hearts.length > 0 ? 'often' : null)),
   );
+  // Kept while it is the tab showing, though its last heart is gone.
+  const often = useShelfFavourites((s) => oftenItems(s).length > 0) || tab === 'often';
   useEffect(() => { if (leftTab) leftTab.current = tab; }, [leftTab, tab]);
   const [innerQuery, setInnerQuery] = useState('');
   const [pendingReveal, setPendingReveal] = useState(() => pick ? null : selectedItemId);
@@ -106,18 +114,18 @@ export function useObjectShelf({ only, pick, posedQuery, source, leftTab }: Obje
   const counts = gridState ? getObjectIndex(gridState).countByCatalog : null;
 
   // The row re-renders per card hover and per scroll tick; the catalog ranking only owes the
-  // renders where its own inputs moved.
+  // renders where its own inputs moved. The 常用 tab so keeps the order it opened with, and no card
+  // moves under the finger as it is hearted or placed.
   const all = useMemo(
     () => (sourced ? source!() : shelfItems(query, tab, locale, catalogSearchTerms(locale))),
     [sourced, source, query, tab, locale],
   );
   const chooser = !!pick;
   const { items, tabs, searching, patchId, brushes, paints } = useMemo(
-    () => objectShelfView({ query, tab, all, ...(only ? { only } : {}), chooser, sourced, patchOf: macroForShelfCategory }),
-    [query, tab, all, only, chooser, sourced],
+    () => objectShelfView({ query, tab, all, ...(only ? { only } : {}), chooser, sourced, patchOf: macroForShelfCategory, often: live && often }),
+    [query, tab, all, only, chooser, sourced, live, often],
   );
   // The Smart Build key arms the planting card this row shows; a pictured shelf shows it none.
-  const pictured = useUiPreview();
   useEffect(() => (patchId && !pictured ? showPlanting(patchId) : undefined), [patchId, pictured]);
   const revealing = revealingCard(pendingReveal, query, tab);
   const revealed = useCallback(() => setPendingReveal(null), []);

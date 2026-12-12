@@ -12,6 +12,7 @@ import { getCatalogByCategory, getCatalogItem, landmarkItems } from './catalog';
 import { searchCatalog, type SearchTerms } from './catalog-search';
 import { armedMacroOf, armedPicksOf, type EditModeInputs } from './editing/edit-mode';
 import { paintsJoined, placesOneAtATime } from './object-geometry';
+import { oftenItems } from './shelf-favourites';
 
 /** A tab: its id, the short name a tab has room for and the categories its row holds. `menu.place_*`
  *  names a category as a placing verb ("Place building" in Chinese), a sentence where this is a label. */
@@ -21,7 +22,11 @@ type ShelfTab = ShelfTabEntry;
  *  surface of their own). */
 export const OBJECT_SHELF_TABS: readonly ShelfTab[] = SHELF_TABS;
 
-const TAB_BY_ID: ReadonlyMap<ShelfTabId, ShelfTab> = new Map(OBJECT_SHELF_TABS.map((tab) => [tab.id, tab]));
+/** The tab of what the player hearted and placed last, first on the live shelf once it holds something.
+ *  Its categories are All's, since its items may be of any. */
+const OFTEN_TAB: ShelfTab = { ...OBJECT_SHELF_TABS[0]!, id: 'often', labelKey: 'shelf.tab_often' };
+
+const TAB_BY_ID: ReadonlyMap<ShelfTabId, ShelfTab> = new Map([OFTEN_TAB, ...OBJECT_SHELF_TABS].map((tab) => [tab.id, tab]));
 
 function tabOf(id: ShelfTabId): ShelfTab {
   return TAB_BY_ID.get(id) ?? OBJECT_SHELF_TABS[0]!;
@@ -30,6 +35,7 @@ function tabOf(id: ShelfTabId): ShelfTab {
 /** The row of tab `id`: All's is every other tab's row in turn, another's its categories' items in its
  *  `order` where it gives one. */
 export function tabItems(id: ShelfTabId): CatalogItem[] {
+  if (id === 'often') return oftenItems();
   const tab = tabOf(id);
   if (tab.id === 'all') return OBJECT_SHELF_TABS.filter((t) => t.id !== 'all').flatMap((t) => tabItems(t.id));
   const items = tab.categories.flatMap((category) => getCatalogByCategory(category));
@@ -41,6 +47,7 @@ export function tabItems(id: ShelfTabId): CatalogItem[] {
 
 /** Whether tab `id`'s row holds item `itemId`. */
 export function tabHolds(id: ShelfTabId, itemId: string): boolean {
+  if (id === 'often') return oftenItems().some((item) => item.id === itemId);
   const category = getCatalogItem(itemId)?.category;
   return category !== undefined && tabOf(id).categories.some((c) => c === category);
 }
@@ -65,7 +72,7 @@ export function tabPatch<M extends string>(id: ShelfTabId, patchOf: PatchOf<M>):
 export function openingTab(
   armed: { itemId: string | null; macro: string | null }, patchOf: PatchOf<string>, left: ShelfTabId | null = null,
 ): ShelfTabId {
-  const kept = left !== null && TAB_BY_ID.has(left) ? left : null;
+  const kept = left !== null && TAB_BY_ID.has(left) && (left !== 'often' || oftenItems().length > 0) ? left : null;
   const first = OBJECT_SHELF_TABS[0]!.id;
   if (armed.itemId) {
     if (kept !== null && tabHolds(kept, armed.itemId)) return kept;
@@ -117,6 +124,8 @@ interface ShelfViewInputs<M extends string = string> {
   /** A planet session's row, which has no categories and no search. */
   sourced: boolean;
   patchOf: PatchOf<M>;
+  /** The 常用 tab stands first. */
+  often?: boolean;
 }
 
 export interface ShelfView<M extends string = string> {
@@ -133,13 +142,13 @@ export interface ShelfView<M extends string = string> {
   paints: boolean;
 }
 
-export function objectShelfView<M extends string>({ query, tab, all, only, chooser, sourced, patchOf }: ShelfViewInputs<M>): ShelfView<M> {
+export function objectShelfView<M extends string>({ query, tab, all, only, chooser, sourced, patchOf, often = false }: ShelfViewInputs<M>): ShelfView<M> {
   const items = only ? all.filter(only) : all;
   const searching = !sourced && query.trim().length > 0;
   const patchId = tabPatch(tab, patchOf);
   return {
     items,
-    tabs: sourced ? [] : only ? OBJECT_SHELF_TABS.filter((t) => tabItems(t.id).some(only)) : OBJECT_SHELF_TABS,
+    tabs: sourced ? [] : only ? OBJECT_SHELF_TABS.filter((t) => tabItems(t.id).some(only)) : often ? [OFTEN_TAB, ...OBJECT_SHELF_TABS] : OBJECT_SHELF_TABS,
     searching,
     patchId: !searching && !only && !sourced ? patchId : null,
     brushes: !chooser && !sourced,

@@ -33,6 +33,7 @@ import { PanelTone, UPRIGHT_FOOT, useBarSurface } from '../bar-panel';
 import { clipToBand } from '../ShelfBand';
 import { CarryCancel } from './CarryCancel';
 import { CARD_PAN_VAR, ItemCard, SmartCard } from './ItemCard';
+import { CardHeart, HeartButton } from './ItemHeart';
 import { CELL_NAME_H, ShelfGridCell } from './ShelfGridCell';
 import { FOLDED_CARD, ROW, UPRIGHT_GRID, uprightCardFit } from './object-shelf';
 import { ShelfSearchPill, underOpenSearch } from './ShelfSearchPill';
@@ -208,8 +209,11 @@ const ItemCell = memo(function ItemCell({ item, name, shown, placed, selected, c
 }) {
   return (
     <ShelfGridCell name={name} shown={shown} piece={{ ...(piece ? { [MORPH_PIECE_ATTR]: item.id } : {}), ...mark(index) }}>
-      <ItemCard item={item} placed={placed} selected={selected} onToggle={(multi) => actions.current.toggle(item.id, multi)}
-        onReach={(at) => actions.current.reach(item.id, at)} carries={carries} pan="scroller" onCarry={onCarry} lazyArt />
+      <span style={{ display: 'flex' }}>
+        <ItemCard item={item} placed={placed} selected={selected} onToggle={(multi) => actions.current.toggle(item.id, multi)}
+          onReach={(at) => actions.current.reach(item.id, at)} carries={carries} pan="scroller" onCarry={onCarry} lazyArt />
+        {carries ? <CardHeart id={item.id} armed={selected} /> : null}
+      </span>
     </ShelfGridCell>
   );
 });
@@ -577,7 +581,8 @@ export function UprightObjectPanel({ model }: { model: ObjectShelfModel }) {
               <BarText role="chip" onMap>{armedItem ? localizedName(armedItem.name, locale) : t('smart.patch')}</BarText>
               {/* The brush button stands with the folded card, so Paint shows and opens without unfolding. */}
               {model.brushes ? (
-                <span onClick={(e) => e.stopPropagation()} style={{ marginLeft: 'auto', display: 'flex' }}>
+                <span onClick={(e) => e.stopPropagation()} style={{ marginLeft: 'auto', display: 'flex', gap: UPRIGHT_GRID.gap }}>
+                  {armedItem ? <HeartButton id={armedItem.id} size={TOUCH_TARGET} /> : null}
                   <ShelfBrushButton size={TOUCH_TARGET} paints={model.paints} />
                 </span>
               ) : null}

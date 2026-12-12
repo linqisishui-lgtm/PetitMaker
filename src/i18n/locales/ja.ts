@@ -387,6 +387,8 @@ export const ja = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'すべて',
+  'shelf.tab_often': 'よく使う',
+  'shelf.heart': '「よく使う」に入れる',
   'shelf.tab_building': '建物',
   'shelf.tab_tree': '樹木',
   'shelf.tab_flora': '草花',

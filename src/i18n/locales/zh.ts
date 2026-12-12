@@ -387,6 +387,8 @@ export const zh = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': '全部',
+  'shelf.tab_often': '常用',
+  'shelf.heart': '收藏到常用',
   'shelf.tab_building': '建筑',
   'shelf.tab_tree': '树木',
   'shelf.tab_flora': '花草',

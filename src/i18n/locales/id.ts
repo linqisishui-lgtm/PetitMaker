@@ -387,6 +387,8 @@ export const id = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'Semua',
+  'shelf.tab_often': 'Favorit',
+  'shelf.heart': 'Simpan ke Favorit',
   'shelf.tab_building': 'Bangunan',
   'shelf.tab_tree': 'Pohon',
   'shelf.tab_flora': 'Bunga',

@@ -396,6 +396,8 @@ export const en = {
 
   // Object shelf: category tabs, search, item cards
   'shelf.tab_all': 'All',
+  'shelf.tab_often': 'Often used',
+  'shelf.heart': 'Keep in Often used',
   'shelf.tab_building': 'Buildings',
   'shelf.tab_tree': 'Trees',
   'shelf.tab_flora': 'Flowers',
