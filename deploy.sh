@@ -10,7 +10,6 @@ main() {
   export PATH="$HOME/.local/bin:$PATH"
 
   local web_root="${PETIT_WEB_ROOT:-$HOME/www/petitmaker}"
-  local workflow=qingqing-build.yml
   local repo sha run="" tmp
   repo="$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')"
 
@@ -22,7 +21,9 @@ main() {
 
   echo "等 GitHub 开始处理 ${sha:0:8} …"
   for _ in $(seq 1 24); do
-    run="$(gh run list -R "$repo" -w "$workflow" -c "$sha" -L 1 --json databaseId --jq '.[0].databaseId // empty')"
+    # 流程文件不在默认分支上，不能用 -w 按文件名查，只能按提交和流程名筛。
+    run="$(gh run list -R "$repo" -c "$sha" --json databaseId,workflowName \
+      --jq 'map(select(.workflowName == "qingqing build"))[0].databaseId // empty' || true)"
     [ -n "$run" ] && break
     sleep 5
   done
