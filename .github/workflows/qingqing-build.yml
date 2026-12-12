@@ -1,0 +1,38 @@
+# 个人 fork 用：测试 + 打包。VPS 上的 deploy.sh 等它跑完，再下载成品发布。
+name: qingqing build
+
+on:
+  push:
+    branches: [qingqing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qingqing-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.repository_owner != 'Stry233'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npx vitest run --project contracts
+      - run: node qingqing/test-gate.mjs
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

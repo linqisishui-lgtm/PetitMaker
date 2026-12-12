@@ -1,36 +1,49 @@
 #!/usr/bin/env bash
-# 测试 → 构建 → 发布到网页目录。
-#   ./deploy.sh          全部测试（慢，同步上游时用这个）
-#   ./deploy.sh --quick  只跑和本地改动相关的测试
+# 把当前提交发布到网页：推到 fork → GitHub Actions 测试 + 打包 → 下载成品 → 发布。
+# 这台 VPS 内存不够本地打包，所以测试和打包都在 GitHub 上跑。测试不过就不会发布。
 set -euo pipefail
+
+die() { echo "停下了：$*" >&2; exit 1; }
 
 main() {
   cd "$(dirname "$(readlink -f "$0")")"
-  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-  set +u
-  . "$NVM_DIR/nvm.sh"
-  nvm use 24 >/dev/null
-  set -u
+  export PATH="$HOME/.local/bin:$PATH"
 
   local web_root="${PETIT_WEB_ROOT:-$HOME/www/petitmaker}"
+  local workflow=qingqing-build.yml
+  local repo sha run="" tmp
+  repo="$(git remote get-url origin | sed -E 's#^.*github\.com[:/]##; s#\.git$##')"
 
-  case "${1:-}" in
-    --quick) npx vitest run --project 'unit-*' --changed main --passWithNoTests ;;
-    "")      node qingqing/test-gate.mjs ;;
-    *)       echo "用法：./deploy.sh [--quick]" >&2; exit 2 ;;
-  esac
+  [ "$(git branch --show-current)" = qingqing ] || die "请先切到 qingqing 分支。"
+  [ -z "$(git status --porcelain)" ] || die "有没提交的改动，先提交再部署。"
 
-  # 2G 内存的机器：压低构建内存；真不够时让系统先杀构建，不误伤别的服务。
-  NODE_OPTIONS="--max-old-space-size=1024" RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 \
-    choom -n 1000 -- npm run build
-  [ -f dist/index.html ] || { echo "构建产物不完整，不发布。" >&2; exit 1; }
+  git push origin qingqing
+  sha="$(git rev-parse HEAD)"
+
+  echo "等 GitHub 开始处理 ${sha:0:8} …"
+  for _ in $(seq 1 24); do
+    run="$(gh run list -R "$repo" -w "$workflow" -c "$sha" -L 1 --json databaseId --jq '.[0].databaseId // empty')"
+    [ -n "$run" ] && break
+    sleep 5
+  done
+  [ -n "$run" ] || die "GitHub 没有开始打包，去 https://github.com/$repo/actions 看一下。"
+
+  echo "测试 + 打包中（十几分钟）：https://github.com/$repo/actions/runs/$run"
+  gh run watch "$run" -R "$repo" --exit-status --interval 20 >/dev/null \
+    || die "测试或打包没通过，没有发布。看原因：gh run view $run -R $repo --log-failed"
+
+  tmp="$(mktemp -d)"
+  trap "rm -rf '$tmp'" EXIT
+  gh run download "$run" -R "$repo" -n dist -D "$tmp"
+  [ -f "$tmp/index.html" ] && [ -d "$tmp/assets" ] || die "成品不完整，没有发布。"
+  chmod -R u=rwX,go=rX "$tmp"
 
   mkdir -p "$web_root"
   # 先传资源、最后换首页，发布过程中打开页面也不会缺文件。
-  rsync -a --exclude index.html dist/ "$web_root/"
-  rsync -a dist/index.html "$web_root/index.html"
-  rsync -a --delete dist/ "$web_root/"
-  echo "已发布到 $web_root"
+  rsync -a --exclude /index.html "$tmp/" "$web_root/"
+  rsync -a "$tmp/index.html" "$web_root/index.html"
+  rsync -a --delete "$tmp/" "$web_root/"
+  echo "已发布 ${sha:0:8} 到 $web_root"
 }
 
 main "$@"

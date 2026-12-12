@@ -30,12 +30,13 @@ npx vitest run --project contracts   # 新增模块后跑：检查分层引用�
 ```
 
 - `qingqing/known-failures.txt`：原版自带的失败 / 超时用例，部署时放行。上游修好了就删掉对应行。不要把自己改出来的失败加进去。
-- 这台机器只有 2G 内存，全量测试很慢。测试和构建不要同时跑。长时间任务用后台方式跑，时限给足。
+- VPS 只有 2G 内存：`npm run build` 会把内存用光被系统杀掉，全量测试会超时。**不要在 VPS 上跑这两样**，交给 GitHub Actions。本地只跑相关测试：`npx vitest run --project 'unit-*' <文件>`。
+- Node 24 装在 nvm 里，先 `. ~/.nvm/nvm.sh`。系统自带的 Node 22 有别的服务在用，别动。
 
 ## 部署与同步
 
-- `./deploy.sh`：全量测试 → 构建 → 发布到 `~/www/petitmaker`。小改动可用 `./deploy.sh --quick`。
-- `./sync-upstream.sh`：同步上游 → 合并 → 装依赖 → 测试 → 部署。有冲突会停下，不自动解决。
+- `./deploy.sh`：推送 `qingqing` → GitHub Actions（`.github/workflows/qingqing-build.yml`）跑 lint、contracts、全量测试和打包 → 下载成品发布到 `~/www/petitmaker`。测试不过就不发布。要十几分钟，用后台方式跑。
+- `./sync-upstream.sh`：同步上游 → 合并 → 调用 `deploy.sh`。有冲突会停下，不自动解决。
 - 网页服务是用户级 systemd：`petitmaker-web`（nginx，只听本机）和 `petitmaker-tunnel`（Cloudflare 隧道），不需要 sudo。
 - 本机的域名和密码记在仓库外：`~/work/PROGRESS.md`、`~/.config/petitmaker/`。
 
