@@ -12,6 +12,7 @@ import { loadParsedSave } from '../import/open-save';
 import { encodeHistory, decodeHistory, type HistorySection } from '../save/history-codec';
 import { writtenFootprints } from '../save/footprints';
 import { prefStorageAvailable, readStoredPref, removePref, writePref } from '../../platform/storage/prefs';
+import { bindMapId, mapIdOf } from '../../state/map-id';
 import type { HistoryEntry } from '../../core/commands/command-apply';
 import type { GridState } from '../../core/model/types';
 import type { PersistedCamera, SaveFile } from '../save/format';
@@ -22,7 +23,7 @@ import { debouncedWrite } from '../../platform/async/debounced-write';
 import { keepStorage } from '../../platform/storage/keep';
 
 const HISTORY_STEPS = 60;
-type AutosaveFile = SaveFile & { autosave: 1; history?: HistorySection };
+type AutosaveFile = SaveFile & { autosave: 1; mapId?: string; history?: HistorySection };
 
 /** What a write reads at the moment it runs, roughly `AUTOSAVE_DEBOUNCE_MS` after the edit that
  *  owed it, so neither can describe a view or a map that has since moved on. */
@@ -83,7 +84,7 @@ export function createAutosave(sources: AutosaveSources): Autosave {
     if (suspended) return;
     if (held) { parked = { state, revision: current }; return; }
     if (!prefStorageAvailable()) return;
-    const save: AutosaveFile = { ...buildSaveFile(state, sources.camera()), autosave: 1, history: history(state) };
+    const save: AutosaveFile = { ...buildSaveFile(state, sources.camera()), autosave: 1, mapId: mapIdOf(state), history: history(state) };
     let json = JSON.stringify(save);
     if (!fitsRecordRestoreLimit(json)) {
       const { history: _history, ...map } = save;
@@ -200,6 +201,7 @@ function readAutosave(): RestoredAutosave | null {
     // The history is read the same way: absent or unreadable, the map still restores and simply
     // arrives with nothing to undo.
     const save = parsed.raw as Partial<AutosaveFile>;
+    bindMapId(state, save.mapId);
     return {
       state, camera: readParsedSaveCamera(save), history: historyHolds ? readHistory(state, save, parsed.file as Partial<AutosaveFile>) : undefined, cleared,
       ...(cleared.report ? { source: text } : {}),

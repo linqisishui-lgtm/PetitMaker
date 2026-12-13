@@ -315,7 +315,7 @@ export const UNBOUND_COMMANDS: readonly Command[] = [
     description: 'Opens one of the app\'s windows. newProject is Change planet, share is Save and share; import is where the user chooses a file to open, and opening it reads nothing.',
     args: [
       { name: 'window', kind: 'enum', values: OPENABLE_WINDOWS, labels: WINDOW_LABELS, description: 'The window to open.' },
-      { name: 'section', kind: 'enum', values: SHARE_SECTIONS, optional: true, description: 'For share only: keep is the save file, friend the share picture, stats the build checklist.' },
+      { name: 'section', kind: 'enum', values: SHARE_SECTIONS, optional: true, description: 'For share only: keep is the save file, friend the share picture, stats the build checklist, saves the maps kept in this browser.' },
       { name: 'page', kind: 'string', optional: true, description: 'For help only: the id of the Help page to open at.' },
       { name: 'anchor', kind: 'string', optional: true, description: 'For help with a page only: the part of that page to open at.' },
     ],

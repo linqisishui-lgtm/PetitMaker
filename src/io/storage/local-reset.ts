@@ -11,6 +11,7 @@
 import { deleteVault } from '../../platform/storage/vault';
 import { deleteFigureCache } from '../../platform/storage/figure-cache';
 import { wipeBlueprintLibrary } from './blueprint-library';
+import { wipeMapSaves } from './map-saves';
 import type { Autosave } from './autosave';
 
 /** The wipe half, separated from the reload so it is unit-testable. The owed autosave (its debounce,
@@ -33,6 +34,7 @@ export async function wipeLocalData(autosave: Autosave): Promise<void> {
   }
   await deleteVault().catch(() => {});
   await deleteFigureCache().catch(() => {});
+  await wipeMapSaves().catch(() => {});
   await library;
 }
 

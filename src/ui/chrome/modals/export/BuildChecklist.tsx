@@ -23,6 +23,7 @@ import { roleFont, roleWeight } from '../../../design/text-weight';
 import { useMapRevision } from '../../../session/use-map-revision';
 import { CopiedBubble, useCopyFeedback } from '../../../primitives/CopiedBubble';
 import type { I18nKey } from '../../../../i18n/keys';
+import { mapIdOf } from '../../../../state/map-id';
 import { layerTickCount, layerTickKey } from '../../../../state/build-progress';
 import { ChecklistProgress, ChecklistTicks, TickLine } from './checklist-ticks';
 
@@ -205,7 +206,7 @@ export function BuildChecklist({ subject }: { subject?: GridState } = {}) {
 
   if (!list) return null;
   // Only the live map is being built; a Help figure's still has nothing to tick.
-  const planet = subject ? null : gridState!.template.id;
+  const planet = subject ? null : mapIdOf(gridState!);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 4 }}>

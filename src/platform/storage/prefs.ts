@@ -180,7 +180,7 @@ export const PREFS = {
   blueprintImageOptions: jsonRecord('petit-planet-blueprint-image-options'),
   // Custom planets the player saved or opened, in the owner's record envelope.
   customPlanets: jsonRecord('petit-planet-custom-planets'),
-  // What the player ticked off the build checklist, by planet (`state/build-progress.ts`).
+  // What the player ticked off the build checklist, by map (`state/build-progress.ts`).
   buildProgress: jsonRecord('petit-planet-build-progress'),
   // What the player hearted on the shelves and laid last (`state/shelf-favourites.ts`).
   shelfFavourites: jsonRecord('petit-planet-shelf-favourites'),
@@ -199,6 +199,8 @@ export const BROWSER_DATABASES = {
   figureCache: 'petit-figure-cache',
   /** The blueprint library's records (`blueprint-db.ts`). */
   blueprints: 'petit-blueprints',
+  /** The maps kept beside the one being edited (`map-saves-db.ts`). */
+  mapSaves: 'petit-map-saves',
 } as const;
 
 /** A grid switched off stays off; a grid that was on follows the active tool. */

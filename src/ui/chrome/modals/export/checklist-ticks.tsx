@@ -16,7 +16,7 @@ import { ControlConfirm } from '../../../primitives/ControlConfirm';
 import { CheckIcon } from '../../../primitives/line-glyphs';
 import { Pill } from '../../../primitives/Pill';
 
-/** The planet whose ticks the lines below read; null draws them without ticks. */
+/** The map (`state/map-id.ts`) whose ticks the lines below read; null draws them without ticks. */
 const TickPlanet = createContext<string | null>(null);
 
 export function ChecklistTicks({ planet, children }: { planet: string | null; children: ReactNode }) {

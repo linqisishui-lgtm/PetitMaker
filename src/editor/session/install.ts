@@ -23,6 +23,7 @@ import { installOverlayViewSync } from '../../view/shared/overlay/overlay-view-s
 import { DOM_STENCIL_BROWSER } from '../host/stencil-dom';
 import { startRegionBrush, watchAgentRegionBrush, watchRegionOverlay } from '../editing/region-brush';
 import { watchCappedArming } from '../editing/object-shelf';
+import { watchKeptMaps } from './map-saves';
 import { watchLaidItems } from '../editing/shelf-favourites';
 import { installClipboardBridge } from '../editing/clipboard';
 import {
@@ -276,6 +277,7 @@ export function installEditorSession({ frameFlashMs, onRestoreDeclined, assistan
     watchUncheckedPlanetNames(() => { void reviewPlanetNames(); }),
     installOverlayViewSync(),
     installAutosaveTriggers(),
+    watchKeptMaps(),
     installClipboardBridge(),
     watchArmedBlueprint(),
     watchUnreviewedBlueprints(() => { void reviewBlueprintText(); }),

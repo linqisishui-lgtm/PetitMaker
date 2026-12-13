@@ -15,6 +15,7 @@ import { useEditorStore, type ShareSection } from '../../../../state/store';
 import { SHARE_SECTIONS } from '../../../../state/slices/shell';
 import { BuildChecklist } from './BuildChecklist';
 import { ExportJsonPanel } from './ExportJsonModal';
+import { MapSavesPanel } from './MapSavesPanel';
 import { ExportPanel } from './ExportModal';
 import { ModalShell, useModalEntered } from '../../../primitives/ModalShell';
 import { SegmentedControl } from '../../../primitives/SegmentedControl';
@@ -30,9 +31,10 @@ export const SHARE_TAB_LABEL: Record<Section, I18nKey> = {
   keep: 'share.tab_keep',
   friend: 'share.tab_friend',
   stats: 'share.tab_stats',
+  saves: 'share.tab_saves',
 };
 
-/** The window's own head, title over the three purpose tabs: the live window turns its pages with
+/** The window's own head, title over the purpose tabs: the live window turns its pages with
  *  it, and a Help figure poses the same head over the same panels. */
 function ShareWindowHead({ section, onPick, onClose }: { section: ShareSection; onPick: (s: ShareSection) => void; onClose: () => void }) {
   const t = useT();
@@ -63,6 +65,7 @@ const SIZE: Record<Section, { width: number; height: number }> = {
   keep: { width: 560, height: 700 },
   friend: { width: 980, height: 848 },
   stats: { width: 620, height: 760 },
+  saves: { width: 620, height: 760 },
 };
 
 /** A section's slot. Hidden rather than unmounted, since unmounting is what would cost its state. */
@@ -109,7 +112,7 @@ export function ShareWindow({ open: posedOpen, section: posedSection, subject, a
   useEffect(() => { if (picture) checkAhead?.(); }, [picture, checkAhead]);
 
   return (
-    <ModalShell helpTarget={{ page: section === 'keep' ? 'json' : section === 'stats' ? 'checklist' : 'share' }}
+    <ModalShell helpTarget={{ page: section === 'keep' ? 'json' : section === 'stats' ? 'checklist' : section === 'saves' ? 'save' : 'share' }}
       open={open}
       onClose={close}
       onEntered={onEntered}
@@ -134,6 +137,9 @@ export function ShareWindow({ open: posedOpen, section: posedSection, subject, a
         <div style={slot(section === 'stats')}>
           <WindowBody><BuildChecklist {...(subject ? { subject } : {})} /></WindowBody>
         </div>
+      )}
+      {visited.includes('saves') && (
+        <div style={slot(section === 'saves')}><MapSavesPanel onDone={close} /></div>
       )}
     </ModalShell>
   );

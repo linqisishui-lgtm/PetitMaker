@@ -1,6 +1,6 @@
 /**
  * What the player has already built in the game, ticked off the build checklist. Kept in this browser
- * apart from the map, one set per planet, so a save file carries none of it.
+ * apart from the map, one set per map (`state/map-id.ts`), so a save file carries none of it.
  *
  * A tick remembers how many were standing when it was made: a map that later asks for more of an
  * item shows it undone again, with what is left to build.
@@ -13,11 +13,15 @@ import type { BuildChecklist, ChecklistLayer } from './build-checklist';
 type Built = Readonly<Record<string, number>>;
 
 interface BuildProgress {
-  /** By planet id (`MapTemplate.id`). */
+  /** By map id; a set made before maps had ids stands under its planet's until a map adopts it. */
   readonly planets: Readonly<Record<string, Built>>;
   /** Ticks `key` off at `count`, or takes the tick away when `count` are already built. */
   toggle(planet: string, key: string, count: number): void;
   clear(planet: string): void;
+  /** Gives map `to` the ticks of `from` as well. */
+  copy(from: string, to: string): void;
+  /** Moves the ticks under `from` to map `to`, unless that map has its own. */
+  adopt(from: string, to: string): void;
 }
 
 const NOTHING: Built = {};
@@ -51,6 +55,13 @@ export const useBuildProgress = create<BuildProgress>((set, get) => {
       keep(planet, before >= count ? others : { ...built, [key]: count });
     },
     clear: (planet) => keep(planet, NOTHING),
+    copy: (from, to) => keep(to, builtOn(get(), from)),
+    adopt: (from, to) => {
+      const built = builtOn(get(), from);
+      if (built === NOTHING || builtOn(get(), to) !== NOTHING) return;
+      keep(to, built);
+      keep(from, NOTHING);
+    },
   };
 });
 

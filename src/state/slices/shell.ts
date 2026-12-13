@@ -33,7 +33,7 @@ import type { PrefsSlice } from './prefs';
 import { MAP_EDITING_RESET, type TourSlice } from './tour';
 
 /** The save-and-share window's sections, in its tabs' order: the save file, the share picture, the build checklist. */
-export const SHARE_SECTIONS = ['keep', 'friend', 'stats'] as const;
+export const SHARE_SECTIONS = ['keep', 'friend', 'stats', 'saves'] as const;
 export type ShareSection = (typeof SHARE_SECTIONS)[number];
 
 /** The blueprint share window's sections, in its tabs' order: the file, the images, the checklist. */
