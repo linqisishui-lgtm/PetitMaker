@@ -25,6 +25,8 @@ import { openThroughRepair } from './landmark-repair';
 import { shownPlanetName } from './planet-names';
 import { declineRestoreOffer, restoreOffer, subscribeRestoreOffer } from './restore';
 
+export { MAP_SAVE_NAME_MAX, readMapSaves, renameMapSave, useMapSaves, type MapSave } from '../../io/storage/map-saves';
+
 const live = (): GridState | null => useEditorStore.getState().gridState;
 
 /** The first "Save N" no kept map is called. */
@@ -100,6 +102,12 @@ export async function switchToSave(id: string): Promise<boolean> {
   } finally {
     switching = false;
   }
+}
+
+/** Kept map `id` decoded to look at, the open map untouched; rejects where it does not read. */
+export async function savedMap(id: string): Promise<GridState> {
+  await leaving;
+  return (await openMapSave(id)).state;
 }
 
 export async function deleteSave(id: string): Promise<void> {

@@ -6,10 +6,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import type { GridState } from '../../../../core/model/types';
-import { deleteSave, keepCopy, switchToSave } from '../../../../editor/session/map-saves';
+import {
+  deleteSave, keepCopy, MAP_SAVE_NAME_MAX, readMapSaves, renameMapSave, savedMap, switchToSave, useMapSaves, type MapSave,
+} from '../../../../editor/session/map-saves';
 import { useLocale, useT } from '../../../../i18n/context';
 import { localeTag } from '../../../../i18n/locale-info';
-import { MAP_SAVE_NAME_MAX, openMapSave, readMapSaves, renameMapSave, useMapSaves, type MapSave } from '../../../../io/storage/map-saves';
 import { showToast } from '../../../../platform/channels/toast-bus';
 import { mapIdOf } from '../../../../state/map-id';
 import { useEditorStore } from '../../../../state/store';
@@ -40,7 +41,7 @@ function SavePicture({ id, onFailed }: { id: string; onFailed: () => void }) {
   failed.current = onFailed;
   useEffect(() => {
     let shown = true;
-    openMapSave(id).then((save) => { if (shown) setState(save.state); }, () => {
+    savedMap(id).then((map) => { if (shown) setState(map); }, () => {
       if (!shown) return;
       showToast(t('saves.unreadable'), 'error');
       failed.current();
