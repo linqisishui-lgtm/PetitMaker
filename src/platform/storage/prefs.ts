@@ -138,6 +138,8 @@ export const PREFS = {
   // The grid switch `gridMode` replaced, read once to carry its choice over and removed on the first write.
   legacyShowGrid: pref<boolean | null>({ key: 'petit-planet-show-grid', parse: asBool, fallback: () => null }),
   showChunkBounds: pref<boolean>({  key: 'petit-planet-chunk-bounds',    parse: asBool, fallback: () => true, write: fromBool }),
+  // Whether the 2D view tints each region by how full it is (`view/map2d/layers/heat-layer.ts`).
+  showLoadHeat:   pref<boolean>({  key: 'petit-planet-load-heat',       parse: asBool, fallback: () => false, write: fromBool }),
   keybinds:       pref<string>({    key: 'petit-planet-keybinds',        parse: raw, fallback: none }),
   // The keymap revision the saved keybinds were written at (`state/keymap/registry.ts:KEYMAP_REVISION`); 0 before it was kept.
   keybindsRevision: pref<number>({  key: 'petit-planet-keybinds-revision', parse: inRange(0, 1e6), fallback: () => 0 }),

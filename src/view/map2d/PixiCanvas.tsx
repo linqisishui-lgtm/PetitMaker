@@ -11,7 +11,7 @@ import { releaseActiveView, setActiveView } from '../active-view';
 import { setMapRenderer } from './scene/renderer-registry';
 import { takeParkedCamera } from '../shared/viewport/parked-camera';
 import { poseOfCamera } from './camera/viewport';
-import { useAnnotationSync, useBoxSize } from './use-renderer-sync';
+import { useAnnotationSync, useBoxSize, useLoadHeat } from './use-renderer-sync';
 import { chunkBoundsShown, shownGridOf, useViewSettings } from '../shared/viewport/view-settings';
 import { shownMap } from '../../state/map-stand-in';
 import type { GridState } from '../../core/model/types';
@@ -89,6 +89,7 @@ function Canvas2D({ reveal, onUnrecoverableLoss }: { reveal: Transition; onUnrec
 
   useViewSettings(rendererRef);
   useAnnotationSync(rendererRef, gridState);
+  useLoadHeat(rendererRef, gridState);
 
   // Re-draw when the map shown changes (new project, a stand-in); the view is offered to the tools once it draws a map.
   useEffect(() => {

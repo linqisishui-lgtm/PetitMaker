@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys';
 
 export const id = {
   "load.enforce": "Terapkan batas beban wilayah",
+  'load.heat': 'Tampilkan warna di peta',
   "load.disabled_bubble": "Peta ini melebihi batas beban wilayah. Batas **dinonaktifkan** untuk peta ini.",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

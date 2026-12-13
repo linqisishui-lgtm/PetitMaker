@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys';
 
 export const th = {
   "load.enforce": "บังคับใช้ขีดจำกัดภาระของพื้นที่",
+  'load.heat': 'แสดงเป็นสีบนแผนที่',
   "load.disabled_bubble": "แผนที่นี้มีภาระของพื้นที่เกินขีดจำกัด จึง**ปิดขีดจำกัด**สำหรับแผนที่นี้แล้ว",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

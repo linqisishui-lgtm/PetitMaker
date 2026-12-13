@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys.ts';
 
 export const zh = {
   "load.enforce": "启用区域负荷限制",
+  'load.heat': '在地图上用颜色显示',
   "load.disabled_bubble": "此地图的区域负荷超限，已为此地图**关闭限制**。",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

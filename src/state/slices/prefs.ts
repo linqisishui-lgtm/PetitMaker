@@ -62,6 +62,8 @@ export interface PrefsSlice {
   lastGridMode: Exclude<GridMode, 'off'>;
   showChunkBounds: boolean;
   setShowChunkBounds: (show: boolean) => void;
+  showLoadHeat: boolean;
+  setShowLoadHeat: (show: boolean) => void;
   showLayerNumbers: boolean;
   setShowLayerNumbers: (show: boolean) => void;
 }
@@ -112,6 +114,8 @@ export const createPrefsSlice = (startMode: InputMode): StateCreator<PrefsSlice 
     lastGridMode: gridMode === 'off' ? 'auto' : gridMode,
     showChunkBounds: readPref('showChunkBounds'),
     setShowChunkBounds: persisted('showChunkBounds'),
+    showLoadHeat: readPref('showLoadHeat'),
+    setShowLoadHeat: persisted('showLoadHeat'),
     showLayerNumbers: false,
     setShowLayerNumbers: (show) => set({ showLayerNumbers: show }),
   };

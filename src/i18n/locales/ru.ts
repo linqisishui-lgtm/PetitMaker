@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys';
 
 export const ru = {
   "load.enforce": "Соблюдать лимит нагрузки на регион",
+  'load.heat': 'Показать цветом на карте',
   "load.disabled_bubble": "Эта карта превышает лимит нагрузки на регион, поэтому для неё ограничение **отключено**.",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

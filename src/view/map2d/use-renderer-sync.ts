@@ -7,6 +7,7 @@ import type { GridState } from '../../core/model/types';
 import { viewportRect } from '../../platform/device/viewport-space';
 import { useEditorStore } from '../../state/store';
 import { shownMap } from '../../state/map-stand-in';
+import { onMapEditedPerFrame } from '../../platform/async/after-paint';
 import { annotationInkScale } from '../../core/model/annotation/text-metrics';
 import { editorAnnotationDraw } from '../shared/annotation/draw-options';
 import { useAnnotationRedraw } from '../shared/annotation/use-annotation-redraw';
@@ -21,6 +22,20 @@ export function useAnnotationSync(rendererRef: RefObject<MapRenderer | null>, gr
     const gs = shownMap(useEditorStore.getState());
     if (gs) draw(gs);
   });
+}
+
+/** The load heat map, redrawn once a frame as the map changes while it is on. It shows the live map:
+ *  a stand-in over it, or the 3D view, takes it down. */
+export function useLoadHeat(rendererRef: RefObject<MapRenderer | null>, shown: GridState | null): void {
+  const on = useEditorStore((s) => s.showLoadHeat && s.viewMode === '2d');
+  const live = useEditorStore((s) => s.gridState);
+  const bus = useEditorStore((s) => s.eventBus);
+  const map = on && shown === live ? live : null;
+  useEffect(() => {
+    const draw = () => rendererRef.current?.drawLoadHeat(map);
+    draw();
+    return map ? onMapEditedPerFrame(bus, draw) : undefined;
+  }, [rendererRef, bus, map]);
 }
 
 /*

@@ -1,5 +1,6 @@
 export const en = {
   "load.enforce": "Enforce regional load limit",
+  'load.heat': 'Show as colors on the map',
   "load.disabled_bubble": "This map exceeds the regional load limit. The limit is **off** for this map.",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys';
 
 export const fr = {
   "load.enforce": "Respecter la limite de charge régionale",
+  'load.heat': 'Afficher en couleurs sur la carte',
   "load.disabled_bubble": "Cette carte dépasse la limite de charge régionale. La limite est **désactivée** pour cette carte.",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

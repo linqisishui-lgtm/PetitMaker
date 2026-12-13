@@ -23,6 +23,7 @@ import { ObjectLayer } from '../layers/object-layer';
 import { AnnotationLayer } from '../layers/annotation-layer';
 import { OverlayLayer } from '../layers/overlay-layer';
 import { GridLayer } from '../layers/grid-layer';
+import { HeatLayer } from '../layers/heat-layer';
 import { LabelLayer } from '../layers/label-layer';
 import { LiveCapture } from '../capture/live-capture';
 import { captureDetachedState, type DetachedCaptureOptions } from '../capture/detached-capture';
@@ -59,6 +60,7 @@ export class MapRenderer implements ViewSettingsTarget {
   private readonly annotationLayer: AnnotationLayer;
   private readonly overlayLayer: OverlayLayer;
   private readonly gridLayer = new GridLayer();
+  private readonly heatLayer = new HeatLayer();
   private readonly labelLayer = new LabelLayer(() => this.requestRender());
 
   private readonly eventBus: EventBus<EditorEvents>;
@@ -241,6 +243,9 @@ export class MapRenderer implements ViewSettingsTarget {
       this.annotationLayer.container,
       this.overlayLayer.container,
     );
+
+    // Under the tool feedback, in the one layer every capture leaves out.
+    this.overlayLayer.container.addChildAt(this.heatLayer.container, 0);
 
     this.app.stage.addChild(this.worldContainer);
 
@@ -428,6 +433,11 @@ export class MapRenderer implements ViewSettingsTarget {
   drawAnnotations(...args: Parameters<AnnotationLayer['draw']>): void {
     this.overlayLayer.noteInkScale = args[1].inkScale;
     this.annotationLayer.draw(...args);
+  }
+
+  /** The load heat map of `state`, or with null none. */
+  drawLoadHeat(state: GridState | null): void {
+    if (this.heatLayer.draw(state)) this.requestRender();
   }
 
   /** Mounts the number overlay just above the terrain layer. */

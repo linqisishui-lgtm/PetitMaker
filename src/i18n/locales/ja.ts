@@ -2,6 +2,7 @@ import type { LocaleTable } from '../keys';
 
 export const ja = {
   "load.enforce": "地域負荷の上限を適用",
+  'load.heat': 'マップに色で表示',
   "load.disabled_bubble": "このマップは地域負荷の上限を超えているため、このマップでは制限を**オフ**にしました。",
   "load.unknown": "?",
   "load.partial": "{value} + ?",

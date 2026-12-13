@@ -9,6 +9,8 @@ import { isChunkLoadEnforced } from '../../../../core/model/load';
 import { formatLoad } from '../../../../i18n/load';
 import { localeTag } from '../../../../i18n/locale-info';
 import { Switch } from '../../../primitives/Switch';
+import { heatOf } from '../../../../view/shared/overlay/load-heat';
+import { LoadHeatRow } from './LoadHeatRow';
 import { useRef } from 'react';
 import { useLocale, useT } from '../../../../i18n/context';
 import { allChunkLoads, getMapStats } from '../../../../state/map-stats';
@@ -32,6 +34,7 @@ export function ChunkLoadWindow() {
   const t = useT();
   const locale = useLocale();
   const enforced = useEditorStore((s) => !!s.gridState && isChunkLoadEnforced(s.gridState));
+  const heat = useEditorStore((s) => s.showLoadHeat);
   const { open, close } = useWindow('regionLoad');
   useMapRevision(open);
   const gridState = useEditorStore((s) => s.gridState);
@@ -64,6 +67,7 @@ export function ChunkLoadWindow() {
             </div>
           )} />
         <WindowBody>
+          <LoadHeatRow />
           <div
             ref={gridRef}
             role="group"
@@ -100,7 +104,7 @@ export function ChunkLoadWindow() {
                   {/* The figure is usually a few percent of the limit, which no tint can show. The bar
                       is the reading; the tile's own colour only says which region the disc is on. */}
                   <span style={{ height: TILE.bar, borderRadius: TILE.bar, background: TRACK, overflow: 'hidden' }}>
-                    <span style={{ display: 'block', width: `${share * 100}%`, height: '100%', background: LOAD_FILL }} />
+                    <span style={{ display: 'block', width: `${share * 100}%`, height: '100%', background: heat ? heatOf(region.value).color : LOAD_FILL }} />
                   </span>
                 </div>
               );
